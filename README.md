@@ -39,7 +39,7 @@ mongo-crud-app/
    - **Local:** start the MongoDB service (Windows: Services → MongoDB Server → Start; Mac: `brew services start mongodb-community`; Linux: `sudo systemctl start mongod`).
    - **Atlas (cloud):** copy your connection string and put it in `.env`:
      ```
-     MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/learning_db
+     MONGO_URI=mongodb+srv://sayumikithma_db_user:Zr6eg5bqnEYpTOta@cluster0.1qoksft.mongodb.net/
      ```
 4. Start the server:
    ```bash
