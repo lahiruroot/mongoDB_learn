@@ -1,6 +1,6 @@
-# MongoDB CRUD API – Learning Project (Node.js + Express + Mongoose + Postman)
+# MongoDB CRUD App – Learning Project (Node.js + Express + Mongoose + Web GUI)
 
-A small REST API that stores **students** in MongoDB. You test every operation from **Postman**.
+A small REST API and vanilla HTML/CSS/JavaScript dashboard that stores **students** in MongoDB. You can manage records from the built-in **Web GUI** (`http://localhost:3000`) or test every endpoint directly from **Postman**.
 
 ---
 
@@ -18,11 +18,22 @@ A small REST API that stores **students** in MongoDB. You test every operation f
 
 ```
 mongo-crud-app/
-├── server.js               # starts Express + connects to MongoDB
-├── .env                    # PORT and MONGO_URI
+├── server.js               # starts Express, serves public/ & connects to MongoDB
+├── .env                    # PORT and MONGO_URI (ignored by Git)
+├── .gitignore              # keeps .env, node_modules, logs out of Git
 ├── package.json
 ├── models/Student.js       # the data shape (schema)
 ├── routes/students.js      # the CRUD endpoints
+├── public/                 # vanilla HTML/CSS/JS frontend GUI
+│   ├── index.html          # dashboard, table, and modals
+│   ├── styles.css          # responsive UI styling
+│   └── app.js              # client-side state, fetch() calls & CRUD logic
+├── docs/                   # beginner guides explaining public/app.js
+│   ├── README.md
+│   ├── 01-architecture-and-state.md
+│   ├── 02-helpers-security-and-api.md
+│   ├── 03-rendering-and-pagination.md
+│   └── 04-crud-modals-and-events.md
 └── postman_collection.json # import this into Postman
 ```
 
@@ -89,7 +100,30 @@ Extra options for *Read all*: `?page=1&limit=10` and `?course=Computer Science`.
 
 ---
 
-## 5. User guide – using Postman
+## 5. Web GUI & Beginner Learning Guides (`app.js`)
+
+After running `npm start`, open **`http://localhost:3000`** in your browser to use the built-in Student Manager GUI:
+
+- **Create (`POST`):** Click **+ Add Student** to open the validated form modal.
+- **Read All (`GET`):** View paginated students, change rows per page (`5` / `10` / `25` / `50`), and filter by exact course name.
+- **Read One (`GET /:id`):** Click **View** on any row or search with a 24-character Student ID using **Find by ID** (includes one-click ID copy).
+- **Update (`PUT /:id`):** Click **Edit** on a row or inside the View modal to update fields or clear optional values.
+- **Delete (`DELETE /:id`):** Click **Delete** and confirm in the confirmation modal.
+- **Health Check:** `GET /api/health` returns JSON `{ "status": "ok", ... }`.
+
+### Learn how `public/app.js` works (Step-by-Step Guides)
+
+New to frontend JavaScript? Read the beginner guides in [`docs/`](./docs/README.md) to see how every line of [`public/app.js`](./public/app.js) works:
+
+- **[Frontend Learning Guide Index](./docs/README.md)** — big-picture data flow diagram and full line-by-line code map.
+- **[01 — Architecture, State & DOM Caching](./docs/01-architecture-and-state.md)** (`L1–L80`) — IIFE & `"use strict"`, `API_BASE`, single-source-of-truth `state`, and caching DOM elements in `els`.
+- **[02 — Helpers, Security (XSS), Toasts & API Wrapper](./docs/02-helpers-security-and-api.md)** (`L82–L207`) — escaping HTML to block XSS, avatars, date formatting, toasts, and `apiRequest()`.
+- **[03 — Rendering, UI States, Pagination & Data Loading](./docs/03-rendering-and-pagination.md)** (`L209–L350`) — stats cards, empty states, `URLSearchParams`, and sliding-window pagination.
+- **[04 — Full CRUD Operations, Modals, Validation & Event Delegation](./docs/04-crud-modals-and-events.md)** (`L352–L707`) — Create/Edit payloads, validation, Read One, Delete edge cases, and event delegation.
+
+---
+
+## 6. User guide – using Postman
 
 ### A. Import the ready-made collection (easiest)
 1. Postman → **Import** → choose `postman_collection.json`.
@@ -120,7 +154,7 @@ Extra options for *Read all*: `?page=1&limit=10` and `?course=Computer Science`.
 
 ---
 
-## 6. See the data inside MongoDB (optional)
+## 7. See the data inside MongoDB (optional)
 
 - **MongoDB Compass:** connect to `mongodb://127.0.0.1:27017` → database `learning_db` → collection `students`.
 - **mongosh:**
@@ -132,7 +166,7 @@ Extra options for *Read all*: `?page=1&limit=10` and `?course=Computer Science`.
 
 ---
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
@@ -145,7 +179,7 @@ Extra options for *Read all*: `?page=1&limit=10` and `?course=Computer Science`.
 
 ---
 
-## 8. Ideas to practise next
+## 9. Ideas to practise next
 - Add a `PATCH` route and compare it with `PUT`.
 - Add search: `GET /api/students?name=nimal` using a regex.
 - Add authentication (JWT).
