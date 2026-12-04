@@ -3,16 +3,18 @@ dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 require("dotenv").config();
 const express = require("express");
+const path = require("path");
 const mongoose = require("mongoose");
 
 const studentRoutes = require("./routes/students");
 
 const app = express();
 app.use(express.json()); // lets us read JSON bodies sent from Postman
+app.use(express.static(path.join(__dirname, "public")));
 
 // Health check
-app.get("/", (req, res) => {
-  res.json({ message: "API is running. Use /api/students" });
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok", message: "API is running. Use /api/students" });
 });
 
 // All student endpoints live under /api/students

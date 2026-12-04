@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Manager — MongoDB CRUD Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">SM</div>
+          <div>
+            <h1 class="app-title">Student Manager</h1>
+            <p class="app-subtitle">MongoDB CRUD Dashboard</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="api-status" class="status-pill status-checking" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text">Connecting…</span>
+          </span>
+          <button id="btn-add-student" type="button" class="btn btn-primary">
+            + Add Student
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Stats Bar -->
+        <section class="stats-grid" aria-label="Student statistics">
+          <article class="stat-card">
+            <span class="stat-label">Total Students</span>
+            <strong id="stat-total" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Showing</span>
+            <strong id="stat-showing" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Page</span>
+            <strong id="stat-page" class="stat-value">1 / 1</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Active Filter</span>
+            <strong id="stat-filter" class="stat-value stat-value-text">All courses</strong>
+          </article>
+        </section>
+
+        <!-- Toolbar -->
+        <section class="toolbar-card" aria-label="Search, filter, and table controls">
+          <form id="filter-form" class="toolbar-group">
+            <label for="filter-course" class="sr-only">Filter by exact course name</label>
+            <input
+              id="filter-course"
+              type="text"
+              class="input"
+              placeholder="Filter by course (exact match)"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-secondary">Filter</button>
+            <button id="btn-clear-filter" type="button" class="btn btn-ghost">Clear</button>
+          </form>
+
+          <form id="lookup-form" class="toolbar-group">
+            <label for="lookup-id" class="sr-only">Find student by 24-character ID</label>
+            <input
+              id="lookup-id"
+              type="text"
+              class="input input-mono"
+              placeholder="24-char Student ID"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-secondary">Find by ID</button>
+          </form>
+
+          <div class="toolbar-group toolbar-right">
+            <label for="limit-select" class="select-label">Rows:</label>
+            <select id="limit-select" class="select">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+            <button id="btn-refresh" type="button" class="btn btn-ghost" title="Reload student list">
+              Refresh
+            </button>
+          </div>
+        </section>
+
+        <!-- Data Card -->
+        <section class="data-card" aria-label="Students list">
+          <div id="error-banner" class="error-banner" role="alert" hidden>
+            <span id="error-message">Unable to load students.</span>
+            <button id="btn-retry" type="button" class="btn btn-sm btn-secondary">Retry</button>
+          </div>
+
+          <div id="loading-state" class="loading-state" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Loading students…</span>
+          </div>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">🎓</div>
+            <h2 class="empty-title">No students found</h2>
+            <p id="empty-message" class="empty-text">
+              Get started by adding your first student record.
+            </p>
+            <button id="btn-empty-action" type="button" class="btn btn-primary">
+              + Add Student
+            </button>
+          </div>
+
+          <div id="table-wrapper" class="table-wrapper" hidden>
+            <table id="students-table" class="students-table">
+              <thead>
+                <tr>
+                  <th scope="col">Student</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Course</th>
+                  <th scope="col">Age</th>
+                  <th scope="col">Created</th>
+                  <th scope="col" class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+
+          <footer id="pagination-bar" class="pagination-bar" hidden>
+            <span id="pagination-info" class="pagination-info">Showing 0–0 of 0</span>
+            <div class="pagination-controls">
+              <button id="btn-prev" type="button" class="btn btn-sm btn-secondary">Previous</button>
+              <div id="pagination-pages" class="pagination-pages"></div>
+              <button id="btn-next" type="button" class="btn btn-sm btn-secondary">Next</button>
+            </div>
+          </footer>
+        </section>
+      </main>
+    </div>
+
+    <!-- Create / Edit Modal -->
+    <div id="student-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="student-modal-title" hidden>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="student-modal-title" class="modal-title">Add Student</h2>
+          <button id="btn-close-student-modal" type="button" class="btn-icon" aria-label="Close modal">
+            &times;
+          </button>
+        </div>
+
+        <form id="student-form" novalidate>
+          <div class="modal-body">
+            <div id="form-error" class="form-error" role="alert" hidden></div>
+
+            <div class="form-field">
+              <label for="field-name" class="field-label">
+                Full Name <span class="required-mark">*</span>
+              </label>
+              <input
+                id="field-name"
+                name="name"
+                type="text"
+                class="input"
+                placeholder="e.g. Nimal Perera"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="field-email" class="field-label">
+                Email Address <span class="required-mark">*</span>
+              </label>
+              <input
+                id="field-email"
+                name="email"
+                type="email"
+                class="input"
+                placeholder="e.g. nimal@example.com"
+                required
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="field-age" class="field-label">Age</label>
+                <input
+                  id="field-age"
+                  name="age"
+                  type="number"
+                  min="1"
+                  max="120"
+                  step="1"
+                  class="input"
+                  placeholder="1 – 120"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="field-course" class="field-label">Course</label>
+                <input
+                  id="field-course"
+                  name="course"
+                  type="text"
+                  class="input"
+                  placeholder="e.g. Computer Science"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button id="btn-cancel-student" type="button" class="btn btn-ghost">Cancel</button>
+            <button id="btn-save-student" type="submit" class="btn btn-primary">Save Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- View Details Modal -->
+    <div id="view-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="view-modal-title" hidden>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="view-modal-title" class="modal-title">Student Details</h2>
+          <button id="btn-close-view-modal" type="button" class="btn-icon" aria-label="Close modal">
+            &times;
+          </button>
+        </div>
+
+        <div id="view-modal-body" class="modal-body"></div>
+
+        <div class="modal-footer modal-footer-between">
+          <div class="modal-footer-group">
+            <button id="btn-view-edit" type="button" class="btn btn-secondary">Edit</button>
+            <button id="btn-view-delete" type="button" class="btn btn-danger">Delete</button>
+          </div>
+          <button id="btn-view-close" type="button" class="btn btn-ghost">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" hidden>
+      <div class="modal-dialog modal-dialog-sm">
+        <div class="modal-header">
+          <h2 id="delete-modal-title" class="modal-title">Delete Student</h2>
+          <button id="btn-close-delete-modal" type="button" class="btn-icon" aria-label="Close modal">
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p id="delete-modal-text" class="delete-text">
+            Are you sure you want to delete this student? This action cannot be undone.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-cancel-delete" type="button" class="btn btn-ghost">Cancel</button>
+          <button id="btn-confirm-delete" type="button" class="btn btn-danger">Delete Student</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  </body>
+</html>
