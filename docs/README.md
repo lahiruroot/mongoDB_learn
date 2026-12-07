@@ -62,4 +62,10 @@ Instead of reloading the page on every action, `app.js`:
 
 ---
 
+## Deployment
+
+- **[Docker Deployment Guide](./docker-deployment.md)** — Step-by-step guide to running the app and MongoDB locally with Docker Desktop (`docker compose up --build -d`) or connecting the container to MongoDB Atlas.
+
+---
+
 [← Back to Main Project README](../README.md)
