@@ -8,8 +8,9 @@ A small REST API and vanilla HTML/CSS/JavaScript dashboard that stores **student
 
 | Tool | Why | Check with |
 |------|-----|-----------|
-| Node.js 18+ | runs the server | `node -v` |
+| Node.js 18+ | runs the server (or use Docker instead) | `node -v` |
 | MongoDB Community Server (local) **or** a free MongoDB Atlas cluster | the database | `mongosh` |
+| Docker Desktop *(optional)* | run app + MongoDB in local containers | `docker --version` |
 | Postman | to send requests | open the app |
 
 ---
@@ -19,7 +20,11 @@ A small REST API and vanilla HTML/CSS/JavaScript dashboard that stores **student
 ```
 mongo-crud-app/
 ├── server.js               # starts Express, serves public/ & connects to MongoDB
+├── Dockerfile              # builds the production Node 20 container image
+├── .dockerignore           # excludes node_modules, .env, .git, docs from image
+├── docker-compose.yml      # runs app + MongoDB 7 together on local PC
 ├── .env                    # PORT and MONGO_URI (ignored by Git)
+├── .env.example            # safe environment variable template
 ├── .gitignore              # keeps .env, node_modules, logs out of Git
 ├── package.json
 ├── models/Student.js       # the data shape (schema)
@@ -28,12 +33,13 @@ mongo-crud-app/
 │   ├── index.html          # dashboard, table, and modals
 │   ├── styles.css          # responsive UI styling
 │   └── app.js              # client-side state, fetch() calls & CRUD logic
-├── docs/                   # beginner guides explaining public/app.js
+├── docs/                   # beginner guides & Docker deployment docs
 │   ├── README.md
 │   ├── 01-architecture-and-state.md
 │   ├── 02-helpers-security-and-api.md
 │   ├── 03-rendering-and-pagination.md
-│   └── 04-crud-modals-and-events.md
+│   ├── 04-crud-modals-and-events.md
+│   └── docker-deployment.md
 └── postman_collection.json # import this into Postman
 ```
 
@@ -64,7 +70,21 @@ mongo-crud-app/
 
 ---
 
-## 4. Endpoints
+## 4. Run with Docker (Local PC)
+
+If you have **Docker Desktop** installed, you can host both the Node.js app and a local MongoDB 7 database with a single command (no local MongoDB installation needed):
+
+```bash
+docker compose up --build -d
+```
+
+Then open **`http://localhost:3000`** in your browser. To stop the containers, run `docker compose down`.
+
+For full step-by-step instructions (including using MongoDB Atlas with Docker, inspecting data, and troubleshooting), see the **[Docker Deployment Guide](./docs/docker-deployment.md)**.
+
+---
+
+## 5. Endpoints
 
 Base URL: `http://localhost:3000`
 
@@ -100,7 +120,7 @@ Extra options for *Read all*: `?page=1&limit=10` and `?course=Computer Science`.
 
 ---
 
-## 5. Web GUI & Beginner Learning Guides (`app.js`)
+## 6. Web GUI & Beginner Learning Guides (`app.js`)
 
 After running `npm start`, open **`http://localhost:3000`** in your browser to use the built-in Student Manager GUI:
 
@@ -123,7 +143,7 @@ New to frontend JavaScript? Read the beginner guides in [`docs/`](./docs/README.
 
 ---
 
-## 6. User guide – using Postman
+## 7. User guide – using Postman
 
 ### A. Import the ready-made collection (easiest)
 1. Postman → **Import** → choose `postman_collection.json`.
@@ -154,7 +174,7 @@ New to frontend JavaScript? Read the beginner guides in [`docs/`](./docs/README.
 
 ---
 
-## 7. See the data inside MongoDB (optional)
+## 8. See the data inside MongoDB (optional)
 
 - **MongoDB Compass:** connect to `mongodb://127.0.0.1:27017` → database `learning_db` → collection `students`.
 - **mongosh:**
@@ -166,7 +186,7 @@ New to frontend JavaScript? Read the beginner guides in [`docs/`](./docs/README.
 
 ---
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
@@ -179,7 +199,7 @@ New to frontend JavaScript? Read the beginner guides in [`docs/`](./docs/README.
 
 ---
 
-## 9. Ideas to practise next
+## 10. Ideas to practise next
 - Add a `PATCH` route and compare it with `PUT`.
 - Add search: `GET /api/students?name=nimal` using a regex.
 - Add authentication (JWT).
