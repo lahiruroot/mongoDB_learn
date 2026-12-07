@@ -72,15 +72,15 @@ mongo-crud-app/
 
 ## 4. Run with Docker (Local PC)
 
-If you have **Docker Desktop** installed, you can host both the Node.js app and a local MongoDB 7 database with a single command (no local MongoDB installation needed):
+If you have **Docker Desktop** installed, you can run the app container using the `MONGO_URI` from your `.env` file:
 
 ```bash
 docker compose up --build -d
 ```
 
-Then open **`http://localhost:3000`** in your browser. To stop the containers, run `docker compose down`.
+Then open **`http://localhost:3000`** in your browser. If you update `.env`, run `docker compose up -d --force-recreate` to apply it, or `docker compose down` to stop. (To also run a local MongoDB 7 container instead of Atlas, set `MONGO_URI=mongodb://mongo:27017/learning_db` in `.env` and run `docker compose --profile local-db up --build -d`.)
 
-For full step-by-step instructions (including using MongoDB Atlas with Docker, inspecting data, and troubleshooting), see the **[Docker Deployment Guide](./docs/docker-deployment.md)**.
+For full step-by-step instructions, daily commands, and troubleshooting, see the **[Docker Deployment Guide](./docs/docker-deployment.md)**.
 
 ---
 
