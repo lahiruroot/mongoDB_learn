@@ -4,7 +4,7 @@ const express = require("express");
 const path = require("path");
 const mongoose = require("mongoose");
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 const MONGO_URI =
   process.env.MONGO_URI || "mongodb://127.0.0.1:27017/learning_db";
 
@@ -40,7 +40,7 @@ mongoose
   .then(() => {
     console.log("Connected to MongoDB");
     server = app.listen(PORT, "0.0.0.0", () =>
-      console.log(`Server running at http://localhost:${PORT}`)
+      console.log(`Server running at http://localhost:${PORT}`),
     );
   })
   .catch((err) => {
